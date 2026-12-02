@@ -15,11 +15,12 @@ class UserSerializer(serializers.ModelSerializer):
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, style={'input_type': 'password'})
+    password_confirm = serializers.CharField(write_only=True, style={'input_type': 'password'})
     gender = serializers.ChoiceField(choices=User.Gender.choices)
 
     class Meta:
         model = User
-        fields = ['username', 'email', 'gender', 'password']
+        fields = ['username', 'email', 'gender', 'password', 'password_confirm']
         # Uniqueness is checked case-insensitively in validate_email instead.
         extra_kwargs = {'email': {'validators': []}}
 
@@ -35,6 +36,8 @@ class RegisterSerializer(serializers.ModelSerializer):
         return value
 
     def validate(self, attrs):
+        if attrs['password'] != attrs.pop('password_confirm'):
+            raise serializers.ValidationError({'password_confirm': ['Passwords do not match.']})
         # Run Django's password validators, including the "too similar to
         # username/email" check, against an unsaved user.
         candidate = User(username=attrs.get('username'), email=attrs.get('email'))

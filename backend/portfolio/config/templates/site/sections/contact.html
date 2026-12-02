@@ -1,0 +1,16 @@
+    <section class="section contact" id="{{ anchor }}"{% if preview %} data-section-id="{{ section_id }}"{% endif %}>
+      <div class="container">
+        <h2>{{ c.heading }}</h2>
+        {% if c.message %}<p class="lead">{{ c.message }}</p>{% endif %}
+        {% if c.email %}<p><a class="btn btn-primary" href="mailto:{{ c.email }}">{{ c.cta_label|default:"Email me" }}</a></p>{% endif %}
+        {% if c.form_action %}<form class="contact-form" action="{{ c.form_action }}" method="post">
+          <label>Your email <input type="email" name="email" required></label>
+          <label>Message <textarea name="message" rows="4" required></textarea></label>
+          <button class="btn btn-primary" type="submit">Send message</button>
+        </form>{% endif %}
+        {% if c.socials %}<ul class="socials">
+          {% for s in c.socials %}<li><a href="{{ s.url }}" rel="me">{{ s.platform|capfirst }}</a></li>
+          {% endfor %}
+        </ul>{% endif %}
+      </div>
+    </section>

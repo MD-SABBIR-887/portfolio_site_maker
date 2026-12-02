@@ -1,0 +1,18 @@
+    <section class="section" id="{{ anchor }}"{% if preview %} data-section-id="{{ section_id }}"{% endif %}>
+      <div class="container">
+        <h2>Experience</h2>
+        <ol class="timeline">
+          {% for job in c.items %}<li class="job">
+            <div class="job-head">
+              <h3>{{ job.role }} <span class="at">at {{ job.company }}</span></h3>
+              {% if job.start or job.end %}<p class="dates">{{ job.start }}{% if job.start and job.end %} – {% endif %}{{ job.end }}</p>{% endif %}
+            </div>
+            {% if job.location %}<p class="muted">{{ job.location }}</p>{% endif %}
+            {% if job.highlights %}<ul class="highlights">
+              {% for point in job.highlights %}<li>{{ point }}</li>
+              {% endfor %}
+            </ul>{% endif %}
+          </li>{% endfor %}
+        </ol>
+      </div>
+    </section>

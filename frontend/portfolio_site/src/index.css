@@ -303,8 +303,7 @@ fieldset {
 }
 
 /* ---------- Form ---------- */
-.auth-main h1,
-.home-main h1 {
+.auth-main h1 {
   font-size: clamp(2.1rem, 3.4vw, 2.75rem);
   font-weight: 750;
   font-stretch: 85%;
@@ -317,7 +316,7 @@ fieldset {
   color: var(--ink-soft);
 }
 
-form {
+.auth-main form {
   display: grid;
   gap: 1.15rem;
   margin-top: 2rem;
@@ -517,60 +516,6 @@ a {
 
 a:hover {
   text-decoration-thickness: 2px;
-}
-
-/* ---------- Home (signed in) ---------- */
-.home {
-  min-height: 100dvh;
-}
-
-.home-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1.1rem clamp(1.25rem, 4vw, 3rem);
-  background: var(--olive);
-  color: var(--paper);
-}
-
-.ghost {
-  padding: 0.5rem 1rem;
-  border: 1.5px solid currentColor;
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.ghost:hover {
-  background: rgb(255 255 255 / 0.12);
-}
-
-.home-main {
-  max-width: 40rem;
-  padding: clamp(2.5rem, 8vw, 5rem) clamp(1.25rem, 4vw, 3rem);
-}
-
-.account {
-  display: grid;
-  gap: 0.9rem;
-  margin-top: 2rem;
-  padding: 1.25rem 1.4rem;
-  border-radius: 10px;
-  background: var(--paper);
-  box-shadow: var(--shadow-cut);
-}
-
-.account dt {
-  color: var(--ink-soft);
-  font-size: 0.9rem;
-}
-
-.account dd {
-  font-weight: 600;
-  overflow-wrap: anywhere;
 }
 
 /* ---------- Responsive ---------- */

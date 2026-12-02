@@ -1,0 +1,15 @@
+    <section class="section hero" id="{{ anchor }}"{% if preview %} data-section-id="{{ section_id }}"{% endif %}>
+      <div class="container hero-inner">
+        {% if c.avatar_url %}<img class="avatar" src="{{ c.avatar_url }}" alt="{{ c.avatar_alt|default:c.name }}" width="168" height="168">{% endif %}
+        <div class="hero-text">
+          <h1>{{ c.name }}</h1>
+          <p class="headline">{{ c.headline }}</p>
+          {% if c.tagline %}<p class="tagline">{{ c.tagline }}</p>{% endif %}
+          {% if c.bio %}<p class="bio">{{ c.bio }}</p>{% endif %}
+          {% if c.cta_primary.href or c.cta_secondary.href %}<div class="actions">
+            {% if c.cta_primary.href %}<a class="btn btn-primary" href="{{ c.cta_primary.href }}">{{ c.cta_primary.label }}</a>{% endif %}
+            {% if c.cta_secondary.href %}<a class="btn btn-secondary" href="{{ c.cta_secondary.href }}">{{ c.cta_secondary.label }}</a>{% endif %}
+          </div>{% endif %}
+        </div>
+      </div>
+    </section>

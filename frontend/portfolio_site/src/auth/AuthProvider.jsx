@@ -81,9 +81,49 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(() => save(null), [save])
 
+  // Latest session for `api()` calls made from event handlers and effects.
+  const sessionRef = useRef(session)
+  useEffect(() => {
+    sessionRef.current = session
+  }, [session])
+  const refreshing = useRef(null)
+
+  /** Authenticated request. Refreshes the access token once on a 401, then retries. */
+  const api = useCallback(
+    async (path, options = {}) => {
+      const current = sessionRef.current
+      try {
+        return await request(path, { ...options, token: current?.access })
+      } catch (err) {
+        if (err.status !== 401 || !current?.refresh) throw err
+      }
+
+      if (!refreshing.current) {
+        refreshing.current = request('/auth/token/refresh/', {
+          method: 'POST',
+          body: { refresh: current.refresh },
+        }).finally(() => {
+          refreshing.current = null
+        })
+      }
+      let access
+      try {
+        ;({ access } = await refreshing.current)
+      } catch {
+        save(null) // refresh token expired too: back to the login page
+        throw new Error('Your session expired. Log in again.')
+      }
+      const next = { ...sessionRef.current, access }
+      sessionRef.current = next
+      save(next)
+      return request(path, { ...options, token: access })
+    },
+    [save],
+  )
+
   const value = useMemo(
-    () => ({ user: session?.user ?? null, token: session?.access ?? null, login, register, logout }),
-    [session, login, register, logout],
+    () => ({ user: session?.user ?? null, token: session?.access ?? null, login, register, logout, api }),
+    [session, login, register, logout, api],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

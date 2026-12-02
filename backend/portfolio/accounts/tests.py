@@ -15,6 +15,7 @@ VALID = {
     'email': 'Jane@Example.com',
     'gender': 'female',
     'password': 'sunflower-river-42',
+    'password_confirm': 'sunflower-river-42',
 }
 
 
@@ -69,9 +70,25 @@ class RegisterTests(AuthTestCase):
         self.assertIn('gender', res.data)
 
     def test_register_rejects_weak_password(self):
-        res = self.client.post(REGISTER, {**VALID, 'password': '12345678'}, format='json')
+        res = self.client.post(
+            REGISTER, {**VALID, 'password': '12345678', 'password_confirm': '12345678'}, format='json'
+        )
         self.assertEqual(res.status_code, 400)
         self.assertIn('password', res.data)
+
+    def test_register_rejects_mismatched_password_confirm(self):
+        res = self.client.post(
+            REGISTER, {**VALID, 'password_confirm': 'sunflower-river-43'}, format='json'
+        )
+        self.assertEqual(res.status_code, 400)
+        self.assertEqual(res.data['password_confirm'], ['Passwords do not match.'])
+        self.assertFalse(User.objects.filter(username='jane').exists())
+
+    def test_register_requires_password_confirm(self):
+        data = {k: v for k, v in VALID.items() if k != 'password_confirm'}
+        res = self.client.post(REGISTER, data, format='json')
+        self.assertEqual(res.status_code, 400)
+        self.assertIn('password_confirm', res.data)
 
 
 class LoginTests(AuthTestCase):

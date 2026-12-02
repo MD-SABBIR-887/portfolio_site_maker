@@ -49,6 +49,8 @@ INSTALLED_APPS = [
     'rest_framework',
     'corsheaders',
     'accounts',
+    'config',
+    'ai',
 ]
 
 AUTH_USER_MODEL = 'accounts.User'
@@ -135,6 +137,10 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+# Uploaded files (portfolio images / Asset.file)
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
@@ -158,8 +164,14 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         # logged-out requests (register, login, token refresh), per client IP
         'anon': '20/min',
+        # Gemini-backed endpoints (generate, regenerate, edit-prompt), per user
+        'ai': '30/hour',
     },
 }
+
+# Gemini (Google Gen AI SDK). Without a key, the AI endpoints answer 503.
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
+GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-2.5-flash')
 
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=30),

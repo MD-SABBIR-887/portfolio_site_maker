@@ -23,13 +23,21 @@ function validate(form) {
   if (!form.gender) errors.gender = 'Choose one option.'
   if (!form.password) errors.password = 'Enter a password.'
   else if (form.password.length < 8) errors.password = 'Use at least 8 characters.'
+  if (!form.password_confirm) errors.password_confirm = 'Enter your password again.'
+  else if (form.password_confirm !== form.password) errors.password_confirm = 'Passwords do not match.'
   return errors
 }
 
 export default function Register() {
   const { register } = useAuth()
   const navigate = useNavigate()
-  const [form, setForm] = useState({ username: '', email: '', gender: '', password: '' })
+  const [form, setForm] = useState({
+    username: '',
+    email: '',
+    gender: '',
+    password: '',
+    password_confirm: '',
+  })
   const [errors, setErrors] = useState({})
   const [alert, setAlert] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -116,6 +124,15 @@ export default function Register() {
           onChange={update('password')}
           error={errors.password}
           hint="At least 8 characters. Avoid common words or numbers only."
+        />
+        <Field
+          label="Confirm password"
+          name="password_confirm"
+          type="password"
+          autoComplete="new-password"
+          value={form.password_confirm}
+          onChange={update('password_confirm')}
+          error={errors.password_confirm}
         />
 
         <button className="submit" type="submit" disabled={submitting}>

@@ -1,0 +1,15 @@
+    <section class="section" id="{{ anchor }}"{% if preview %} data-section-id="{{ section_id }}"{% endif %}>
+      <div class="container">
+        <h2>Skills</h2>
+        {% if c.summary %}<p class="lead">{{ c.summary }}</p>{% endif %}
+        <div class="skill-groups">
+          {% for group in c.groups %}<div class="skill-group">
+            <h3>{{ group.category }}</h3>
+            <ul class="chips">
+              {% for skill in group.items %}<li>{{ skill.name }}{% if skill.level %} <span class="level">{{ skill.level }}</span>{% endif %}</li>
+              {% endfor %}
+            </ul>
+          </div>{% endfor %}
+        </div>
+      </div>
+    </section>

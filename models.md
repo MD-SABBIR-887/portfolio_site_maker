@@ -7,7 +7,7 @@ Status legend: ✅ exists · ⬜ to build · 💡 optional
 | App | Models | Status |
 |---|---|---|
 | `accounts` | `User` (custom, email login + gender) | ✅ |
-| `portfolios` | `Portfolio`, `Section`, `SectionRevision`, `Asset` | ⬜ |
+| `config` | `Portfolio`, `Section`, `SectionRevision`, `Asset` | ✅ |
 | `ai` | — (no required models) · `AIRequestLog` | 💡 |
 
 Every model below also gets the usual `id` (auto primary key).
@@ -32,9 +32,11 @@ Other apps should point at it with `settings.AUTH_USER_MODEL`, not `auth.User`.
 
 ---
 
-## 2. `portfolios` app
+## 2. `config` app (portfolios)
 
-### `Portfolio` ⬜
+Code: [config/models.py](backend/portfolio/config/models.py), section schemas in [config/schemas.py](backend/portfolio/config/schemas.py). `Section.clean()` validates `content` against its schema; `section.snapshot(source, prompt=None)` saves a `SectionRevision`.
+
+### `Portfolio` ✅
 One portfolio site per row. A user can have many.
 
 | Field | Type | Notes |
@@ -73,7 +75,7 @@ One portfolio site per row. A user can have many.
 
 ---
 
-### `Section` ⬜
+### `Section` ✅
 One block of the site (hero, skills, …). Content is **structured JSON**, never raw HTML.
 
 | Field | Type | Notes |
@@ -82,7 +84,7 @@ One block of the site (hero, skills, …). Content is **structured JSON**, never
 | `type` | CharField(20, `choices=SectionType`) | `hero`, `skills`, `experience`, `projects`, `contact`, `custom` |
 | `order` | PositiveIntegerField(default=0) | position on the page |
 | `visible` | BooleanField(default=True) | hidden sections are not rendered |
-| `content` | JSONField(default=dict) | validated against `portfolios/schemas.py` for its `type` |
+| `content` | JSONField(default=dict) | validated against `config/schemas.py` for its `type` |
 | `created_at` | DateTimeField(auto_now_add) | |
 | `updated_at` | DateTimeField(auto_now) | |
 
@@ -102,7 +104,7 @@ Validation: `clean()` / serializer runs `jsonschema.validate(content, SCHEMAS[ty
 
 ---
 
-### `SectionRevision` ⬜
+### `SectionRevision` ✅
 A snapshot of a section's content every time it changes, for history and undo.
 
 | Field | Type | Notes |
@@ -117,7 +119,7 @@ A snapshot of a section's content every time it changes, for history and undo.
 
 ---
 
-### `Asset` ⬜
+### `Asset` ✅
 An uploaded image (avatar or project screenshot). Used in the preview and copied into the export zip.
 
 | Field | Type | Notes |

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ meta_title }}</title>
+  {% if meta_description %}<meta name="description" content="{{ meta_description }}">
+  <meta property="og:description" content="{{ meta_description }}">{% endif %}
+  <meta property="og:title" content="{{ meta_title }}">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="{{ fonts_url }}">
+  {% if css %}<style>
+{{ css|safe }}
+  </style>{% else %}<link rel="stylesheet" href="styles.css">{% endif %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#main">{{ brand }}</a>
+      {% if nav %}<nav aria-label="Sections">
+        <ul>{% for item in nav %}
+          <li><a href="#{{ item.anchor }}">{{ item.label }}</a></li>{% endfor %}
+        </ul>
+      </nav>{% endif %}
+    </div>
+  </header>
+
+  <main id="main">
+{% for section in sections %}{% include section.template with c=section.content anchor=section.anchor section_id=section.id %}
+{% empty %}
+    <section class="section">
+      <div class="container"><p class="muted">This site has no visible sections yet.</p></div>
+    </section>
+{% endfor %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container"><p>&copy; {% now "Y" %} {{ brand }}</p></div>
+  </footer>
+</body>
+</html>

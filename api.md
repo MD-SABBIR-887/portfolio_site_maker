@@ -12,7 +12,7 @@ Status legend: ✅ exists · ⬜ to build · 💡 optional
 | App | Prefix | Endpoints |
 |---|---|---|
 | `accounts` | `/api/auth/` | 4 |
-| `portfolios` | `/api/portfolios/`, `/api/sections/` | 17 |
+| `config` | `/api/portfolios/`, `/api/sections/` | 21 |
 | `ai` | `/api/ai/` | 2 |
 
 ---
@@ -36,7 +36,7 @@ Login is SimpleJWT's stock `TokenObtainPairView`. Register only creates the acco
 **`POST auth/register/`**
 ```json
 // request
-{ "username": "jane", "email": "jane@example.com", "gender": "female", "password": "..." }
+{ "username": "jane", "email": "jane@example.com", "gender": "female", "password": "...", "password_confirm": "..." }
 // 201: the user object
 { "id": 1, "username": "jane", "email": "jane@example.com", "gender": "female", "date_joined": "..." }
 ```
@@ -56,17 +56,19 @@ Email matching is case-insensitive (custom `UserManager.get_by_natural_key`). `4
 
 ---
 
-## 2. `portfolios` app
+## 2. `config` app (portfolios)
+
+Code: [config/views.py](backend/portfolio/config/views.py), routes in [config/urls.py](backend/portfolio/config/urls.py). Generation calls the Gemini service layer in [ai/](backend/portfolio/ai/). Tests: [config/test_api.py](backend/portfolio/config/test_api.py).
 
 ### Portfolios
 
 | Method | Path | Purpose | Status |
 |---|---|---|---|
-| GET | `portfolios/` | List my portfolios | ⬜ |
-| POST | `portfolios/` | Create a portfolio (empty draft) | ⬜ |
-| GET | `portfolios/{id}/` | Portfolio detail, with its sections | ⬜ |
-| PATCH | `portfolios/{id}/` | Update `title`, `raw_input` (wizard autosave) or `theme` | ⬜ |
-| DELETE | `portfolios/{id}/` | Delete a portfolio and everything in it | ⬜ |
+| GET | `portfolios/` | List my portfolios | ✅ |
+| POST | `portfolios/` | Create a portfolio (empty draft) | ✅ |
+| GET | `portfolios/{id}/` | Portfolio detail, with its sections | ✅ |
+| PATCH | `portfolios/{id}/` | Update `title`, `raw_input` (wizard autosave) or `theme` | ✅ |
+| DELETE | `portfolios/{id}/` | Delete a portfolio and everything in it | ✅ |
 
 **`POST portfolios/`**
 ```json
@@ -84,14 +86,17 @@ Email matching is case-insensitive (custom `UserManager.get_by_natural_key`). `4
 { "theme": { "preset": "dark-pro", "colors": { "primary": "#22d3ee" } } }
 ```
 `raw_input` and `theme` shapes are defined in [models.md](models.md).
+- `raw_input` merges by top-level key (`basics`, `skills`, `experience`, `projects`, `contact`), so each wizard step can autosave just its own key.
+- `theme` merges too (`colors` key by key). Changing `preset` resets colors, fonts and mode to that preset's defaults unless you send them in the same request. Presets: `minimal`, `dark-pro`, `gradient`, `classic-serif`, `neon`, `pastel`. Colors must be `#rrggbb`.
+- `GET portfolios/` returns a light list (`id, title, slug, theme, created_at, updated_at`); detail includes `raw_input` and `sections`.
 
 ### Generation (uses the `ai` service layer)
 
 | Method | Path | Purpose | Status |
 |---|---|---|---|
-| POST | `portfolios/{id}/generate/` | Generate all sections from `raw_input` with Gemini | ⬜ |
-| POST | `sections/{id}/regenerate/` | Regenerate one section from `raw_input` | ⬜ |
-| POST | `sections/{id}/edit-prompt/` | Edit a section with a natural-language instruction | ⬜ |
+| POST | `portfolios/{id}/generate/` | Generate all sections from `raw_input` with Gemini | ✅ |
+| POST | `sections/{id}/regenerate/` | Regenerate one section from `raw_input` | ✅ |
+| POST | `sections/{id}/edit-prompt/` | Edit a section with a natural-language instruction | ✅ |
 
 **`POST portfolios/{id}/generate/`**
 ```json
@@ -112,16 +117,26 @@ Replaces existing sections of those types and creates a `SectionRevision` (`sour
 
 These three are AI calls, so they are rate-limited (`UserRateThrottle`, about 30/hour) and can return the AI errors listed at the end of this file.
 
+**`POST portfolios/{id}/build/`** ✅ (no AI)
+```json
+// request (optional; defaults to all types)
+{ "types": ["hero", "skills", "experience", "projects", "contact"] }
+// 200: types with no details are left out and listed in "skipped"
+{ "sections": [ { "id": 31, "type": "hero", "...": "..." } ], "skipped": ["experience"] }
+// 400 when the details have nothing to build (no name or role, no skills, jobs, projects or contact)
+```
+Fills sections straight from `raw_input`, exactly as typed ([config/builder.py](backend/portfolio/config/builder.py)): no Gemini key needed and no rate limit. Updates existing sections of those types like `generate/`, with revisions saved as `source="build"`.
+
 ### Sections
 
 | Method | Path | Purpose | Status |
 |---|---|---|---|
-| GET | `portfolios/{id}/sections/` | List a portfolio's sections in order | ⬜ |
-| POST | `portfolios/{id}/sections/` | Add a section by hand (for example, `custom`) | ⬜ |
-| GET | `sections/{id}/` | Section detail | ⬜ |
-| PATCH | `sections/{id}/` | Manual edit of `content` or `visible` (creates a revision) | ⬜ |
-| DELETE | `sections/{id}/` | Remove a section | ⬜ |
-| POST | `portfolios/{id}/sections/reorder/` | Set the section order | ⬜ |
+| GET | `portfolios/{id}/sections/` | List a portfolio's sections in order | ✅ |
+| POST | `portfolios/{id}/sections/` | Add a section by hand (for example, `custom`) | ✅ |
+| GET | `sections/{id}/` | Section detail | ✅ |
+| PATCH | `sections/{id}/` | Manual edit of `content` or `visible` (creates a revision) | ✅ |
+| DELETE | `sections/{id}/` | Remove a section | ✅ |
+| POST | `portfolios/{id}/sections/reorder/` | Set the section order | ✅ |
 
 **`PATCH sections/{id}/`**: `content` is validated against the schema for that section's `type`. If it doesn't match, the response is `400` with the validation error.
 ```json
@@ -141,8 +156,8 @@ These three are AI calls, so they are rate-limited (`UserRateThrottle`, about 30
 
 | Method | Path | Purpose | Status |
 |---|---|---|---|
-| GET | `sections/{id}/revisions/` | Revision history, newest first | ⬜ |
-| POST | `sections/{id}/revert/{rev_id}/` | Restore an old revision (saved as a new revision) | ⬜ |
+| GET | `sections/{id}/revisions/` | Revision history, newest first | ✅ |
+| POST | `sections/{id}/revert/{rev_id}/` | Restore an old revision (saved as a new revision) | ✅ |
 
 **`GET sections/{id}/revisions/`**
 ```json
@@ -153,9 +168,9 @@ These three are AI calls, so they are rate-limited (`UserRateThrottle`, about 30
 
 | Method | Path | Purpose | Status |
 |---|---|---|---|
-| GET | `portfolios/{id}/assets/` | List uploaded images | ⬜ |
-| POST | `portfolios/{id}/assets/` | Upload an image (`multipart/form-data`) | ⬜ |
-| DELETE | `portfolios/{id}/assets/{asset_id}/` | Delete an image | ⬜ |
+| GET | `portfolios/{id}/assets/` | List uploaded images | ✅ |
+| POST | `portfolios/{id}/assets/` | Upload an image (`multipart/form-data`) | ✅ |
+| DELETE | `portfolios/{id}/assets/{asset_id}/` | Delete an image | ✅ |
 
 **`POST portfolios/{id}/assets/`**: form fields `file` (required, image, max ~5 MB), `kind` (`avatar` / `project` / `other`), `alt_text`.
 ```json
@@ -167,8 +182,8 @@ These three are AI calls, so they are rate-limited (`UserRateThrottle`, about 30
 
 | Method | Path | Purpose | Status |
 |---|---|---|---|
-| GET | `portfolios/{id}/preview/` | Full rendered site with CSS inlined (`text/html`), for the iframe | ⬜ |
-| GET | `portfolios/{id}/export/` | Download a `.zip` with `index.html`, `styles.css`, `assets/`, `README.txt` | ⬜ |
+| GET | `portfolios/{id}/preview/` | Full rendered site with CSS inlined (`text/html`), for the iframe | ✅ |
+| GET | `portfolios/{id}/export/` | Download a `.zip` with `index.html`, `styles.css`, `assets/`, `README.txt` | ✅ |
 | GET | `/sites/{slug}/` | Public hosted version of the site (**public**, outside `/api/`) | 💡 |
 
 Both use the same `renderer.py`, so the preview always matches the download. Export responds with `Content-Disposition: attachment; filename="<slug>.zip"`.

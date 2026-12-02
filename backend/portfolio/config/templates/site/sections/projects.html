@@ -1,0 +1,22 @@
+    <section class="section" id="{{ anchor }}"{% if preview %} data-section-id="{{ section_id }}"{% endif %}>
+      <div class="container">
+        <h2>Projects</h2>
+        <div class="project-grid">
+          {% for project in c.items %}<article class="project{% if project.featured %} featured{% endif %}">
+            {% if project.image_url %}<img src="{{ project.image_url }}" alt="{{ project.image_alt|default:project.title }}" loading="lazy">{% endif %}
+            <div class="project-body">
+              <h3>{{ project.title }}</h3>
+              {% if project.summary %}<p class="summary">{{ project.summary }}</p>{% endif %}
+              {% if project.description %}<p>{{ project.description }}</p>{% endif %}
+              {% if project.tech %}<ul class="chips small">
+                {% for t in project.tech %}<li>{{ t }}</li>{% endfor %}
+              </ul>{% endif %}
+              {% if project.links.live or project.links.repo %}<p class="links">
+                {% if project.links.live %}<a href="{{ project.links.live }}">Live site</a>{% endif %}
+                {% if project.links.repo %}<a href="{{ project.links.repo }}">Source code</a>{% endif %}
+              </p>{% endif %}
+            </div>
+          </article>{% endfor %}
+        </div>
+      </div>
+    </section>

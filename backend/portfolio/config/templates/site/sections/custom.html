@@ -1,0 +1,6 @@
+    <section class="section" id="{{ anchor }}"{% if preview %} data-section-id="{{ section_id }}"{% endif %}>
+      <div class="container prose">
+        <h2>{{ c.heading }}</h2>
+        {{ c.body|linebreaks }}
+      </div>
+    </section>
